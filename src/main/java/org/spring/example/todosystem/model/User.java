@@ -3,6 +3,7 @@ package org.spring.example.todosystem.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.spring.example.todosystem.Role;
 
 @Entity
 @Table(name = "users")
@@ -18,4 +19,6 @@ public class User {
 
     private String username;
     private String password;
+    @Enumerated(EnumType.STRING)
+    private Role role;
 }

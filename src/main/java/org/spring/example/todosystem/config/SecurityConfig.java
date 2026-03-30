@@ -1,6 +1,5 @@
 package org.spring.example.todosystem.config;
 
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -16,14 +15,16 @@ public class SecurityConfig {
 
         http
                 .csrf(csrf -> csrf.disable())
+
+                // ✅ REQUIRE LOGIN FOR EVERYTHING
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/v3/api-docs/**",
-                                "/swagger-ui/**",
-                                "/swagger-ui.html"
-                        ).permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .anyRequest().authenticated()
+                )
+
+                // ✅ GOOGLE LOGIN
+                .oauth2Login(oauth -> oauth
+                        .defaultSuccessUrl("/swagger-ui/index.html", true)
                 );
 
         return http.build();

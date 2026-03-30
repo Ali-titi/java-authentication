@@ -1,14 +1,16 @@
 package org.spring.example.todosystem.security;
 
-
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.filter.OncePerRequestFilter;
+import io.jsonwebtoken.Claims;
 
 import java.io.IOException;
+import java.util.List;
 
 @Component
 public class JwtFilter extends OncePerRequestFilter {
@@ -29,16 +31,27 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String header = request.getHeader("Authorization");
 
+        // ✅ Check header
         if (header != null && header.startsWith("Bearer ")) {
+
             String token = header.substring(7);
+
+            // ✅ Extract username
             String username = jwtUtil.extractUsername(token);
 
-            var userDetails = service.loadUserByUsername(username);
+            // ✅ Extract claims (to get role)
+            Claims claims = jwtUtil.extractAllClaims(token);
+            String role = claims.get("role").toString();
 
-            var auth = new UsernamePasswordAuthenticationToken(
-                    userDetails, null, userDetails.getAuthorities());
+            // ✅ Create authentication
+            UsernamePasswordAuthenticationToken authToken =
+                    new UsernamePasswordAuthenticationToken(
+                            username,
+                            null,
+                            List.of(new SimpleGrantedAuthority(role))
+                    );
 
-            SecurityContextHolder.getContext().setAuthentication(auth);
+            SecurityContextHolder.getContext().setAuthentication(authToken);
         }
 
         chain.doFilter(request, response);

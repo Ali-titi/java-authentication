@@ -2,6 +2,7 @@ package org.spring.example.todosystem.service;
 
 
 
+import org.spring.example.todosystem.Role;
 import org.spring.example.todosystem.model.User;
 import org.spring.example.todosystem.repository.UserRepository;
 import org.spring.example.todosystem.security.JwtUtil;
@@ -27,7 +28,9 @@ public class AuthService {
                 .username(username)
                 .password(encoder.encode(password))
                 .build();
+        user.setRole(Role.ROLE_USER);
         repo.save(user);
+
     }
 
     public String login(String username, String password) {
@@ -38,6 +41,6 @@ public class AuthService {
             throw new RuntimeException("Invalid password");
         }
 
-        return jwtUtil.generateToken(username);
+        return jwtUtil.generateToken(user);
     }
 }
